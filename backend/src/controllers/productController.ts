@@ -1,12 +1,9 @@
 import { Request, Response } from 'express';
-import path from 'path';
-import { randomUUID } from 'crypto';
 import { Prisma, StockMovementType } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../utils/AppError';
 import { writeAudit } from '../services/auditLog';
-import { processProductImage, removeFileIfExists } from '../services/imageUpload';
-import { env } from '../config/env';
+import { storeImage, removeStoredImage } from '../services/imageUpload';
 
 type ValidatedReq<TQuery = unknown> = Request & { validatedQuery?: TQuery };
 
@@ -65,10 +62,7 @@ export async function getProduct(req: Request, res: Response) {
 
 async function processUploadedFile(file: Express.Multer.File | undefined): Promise<string | undefined> {
   if (!file) return undefined;
-  const filename = `${randomUUID()}.jpg`;
-  const outputPath = path.join(env.UPLOAD_DIR, 'products', filename);
-  await processProductImage(file.buffer, outputPath, 800);
-  return `/uploads/products/${filename}`;
+  return storeImage(file.buffer, '', 800);
 }
 
 export async function createProduct(req: Request, res: Response) {
@@ -147,7 +141,7 @@ export async function updateProduct(req: Request, res: Response) {
 
   const newImageUrl = await processUploadedFile(req.file);
   if (newImageUrl && existing.imageUrl) {
-    await removeFileIfExists(path.join(process.cwd(), existing.imageUrl.replace(/^\//, '')));
+    await removeStoredImage(existing.imageUrl);
   }
 
   const data: Prisma.ProductUpdateInput = {};
@@ -203,7 +197,7 @@ export async function deleteProduct(req: Request, res: Response) {
   await prisma.stockMovement.deleteMany({ where: { productId: id } });
   await prisma.product.delete({ where: { id } });
   if (existing.imageUrl) {
-    await removeFileIfExists(path.join(process.cwd(), existing.imageUrl.replace(/^\//, '')));
+    await removeStoredImage(existing.imageUrl);
   }
   await writeAudit({
     userId: req.user?.id,

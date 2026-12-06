@@ -20,6 +20,13 @@ This isn't a tutorial-grade POS — it's built with the concurrency safety, audi
 
 ---
 
+## 🎬 Live demo
+
+**https://inventory-pos-web.vercel.app**
+
+| Role | Email | Password |
+|---
+
 ## ✨ Features
 
 ### Authentication & Roles

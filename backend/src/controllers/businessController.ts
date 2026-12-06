@@ -1,10 +1,8 @@
 import { Request, Response } from 'express';
-import path from 'path';
 import { prisma } from '../config/prisma';
 import { AppError } from '../utils/AppError';
 import { writeAudit } from '../services/auditLog';
-import { processProductImage } from '../services/imageUpload';
-import { env } from '../config/env';
+import { storeImage, removeStoredImage } from '../services/imageUpload';
 
 async function ensureProfile() {
   let profile = await prisma.businessProfile.findFirst();
@@ -41,14 +39,12 @@ export async function updateBusiness(req: Request, res: Response) {
 export async function uploadLogo(req: Request, res: Response) {
   if (!req.file) throw AppError.badRequest('Logo file is required');
   const profile = await ensureProfile();
-  const outputName = `logo-${profile.id}.jpg`;
-  const outputPath = path.join(env.UPLOAD_DIR, 'products', outputName);
-  await processProductImage(req.file.buffer, outputPath, 400);
-  const logoUrl = `/uploads/products/${outputName}`;
+  const logoUrl = await storeImage(req.file.buffer, 'logo-', 400);
   const updated = await prisma.businessProfile.update({
     where: { id: profile.id },
     data: { logoUrl },
   });
+  if (profile.logoUrl && profile.logoUrl !== logoUrl) await removeStoredImage(profile.logoUrl);
   await writeAudit({
     userId: req.user?.id,
     action: 'BUSINESS_LOGO_UPLOAD',

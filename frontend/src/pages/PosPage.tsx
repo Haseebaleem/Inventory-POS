@@ -54,6 +54,8 @@ export default function PosPage() {
   const [pulse, setPulse] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
+  // Phones and tablets: the cart is a bottom sheet opened from the summary bar.
+  const [cartOpen, setCartOpen] = useState(false);
 
   const createSale = useCreateSale();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -129,6 +131,7 @@ export default function PosPage() {
         paymentMethod: payment,
       });
       cart.clear();
+      setCartOpen(false);
       setReceiptSale(sale);
       toast.success(`Sale ${sale.saleNumber} complete`);
     } catch (err) {
@@ -140,10 +143,10 @@ export default function PosPage() {
   const now = formatDate(time, 'time');
 
   return (
-    <div className="-m-6 lg:-m-8 flex h-[calc(100vh-3.5rem)] overflow-hidden bg-background">
+    <div className="-m-4 sm:-m-6 lg:-m-8 flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-background">
       {/* Left pane — search + grid */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="bg-card/60 backdrop-blur-sm border-b border-border px-6 py-3 flex items-center justify-between gap-4">
+        <div className="bg-card/60 backdrop-blur-sm border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-9 w-9 rounded-lg bg-primary/15 text-primary flex items-center justify-center ring-1 ring-primary/25 shrink-0">
               <ShoppingCart className="h-4 w-4" />
@@ -159,7 +162,7 @@ export default function PosPage() {
           </div>
         </div>
 
-        <div className="px-6 pt-4 pb-3 bg-card/40 border-b border-border space-y-2">
+        <div className="px-4 sm:px-6 pt-4 pb-3 bg-card/40 border-b border-border space-y-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -184,14 +187,14 @@ export default function PosPage() {
               </kbd>
             )}
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="hidden sm:block text-[11px] text-muted-foreground">
             <kbd className="px-1 rounded bg-muted text-foreground font-mono">/</kbd> focus ·{' '}
             <kbd className="px-1 rounded bg-muted text-foreground font-mono">Enter</kbd> add first result ·{' '}
             <kbd className="px-1 rounded bg-muted text-foreground font-mono">Esc</kbd> clear
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 pb-24 lg:pb-5">
           {search.isLoading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
               {Array.from({ length: 15 }).map((_, i) => (
@@ -230,8 +233,42 @@ export default function PosPage() {
         </div>
       </div>
 
-      {/* Right pane — cart */}
-      <aside className="w-[400px] shrink-0 bg-card border-l border-border flex flex-col">
+      {/* Phones and tablets: summary bar that opens the cart sheet */}
+      {!cartOpen && (
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          className={cn(
+            'lg:hidden fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-xl px-4 h-14',
+            'bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform',
+            pulse && 'scale-[1.02]'
+          )}
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <ShoppingCart className="h-4 w-4" />
+            {cart.items.length} item{cart.items.length === 1 ? '' : 's'}
+          </span>
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <span className="font-mono tabular-nums">{formatCurrency(total, currency)}</span>
+            <span className="opacity-80">· View cart</span>
+          </span>
+        </button>
+      )}
+      {cartOpen && (
+        <div className="lg:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setCartOpen(false)} aria-hidden="true" />
+      )}
+
+      {/* Right pane — cart (a bottom sheet below the lg breakpoint) */}
+      <aside
+        className={cn(
+          'bg-card flex-col',
+          'lg:static lg:flex lg:w-[400px] lg:shrink-0 lg:border-l lg:border-border lg:max-h-none lg:rounded-none lg:shadow-none',
+          cartOpen
+            ? 'flex fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] rounded-t-2xl border-t border-border shadow-2xl'
+            : 'hidden'
+        )}
+        aria-label="Current sale"
+      >
         <div
           className={cn(
             'px-5 py-3.5 border-b border-border flex items-center justify-between transition-colors duration-300',
@@ -242,20 +279,30 @@ export default function PosPage() {
             <ShoppingCart className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold">Current Sale</h2>
           </div>
-          <Badge variant={cart.items.length ? 'default' : 'muted'}>
-            {cart.items.length} item{cart.items.length === 1 ? '' : 's'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant={cart.items.length ? 'default' : 'muted'}>
+              {cart.items.length} item{cart.items.length === 1 ? '' : 's'}
+            </Badge>
+            <button
+              type="button"
+              onClick={() => setCartOpen(false)}
+              className="lg:hidden h-8 w-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label="Close cart"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {cart.items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center px-6">
+            <div className="h-full min-h-40 flex flex-col items-center justify-center text-center px-6">
               <div className="h-14 w-14 rounded-full bg-muted/50 flex items-center justify-center mb-3">
                 <ShoppingCart className="h-6 w-6 text-muted-foreground/60" />
               </div>
               <p className="text-sm font-medium">Cart is empty</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-[220px]">
-                Click a product on the left to start a new sale.
+                Click a product to start a new sale.
               </p>
             </div>
           ) : (

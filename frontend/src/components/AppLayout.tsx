@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -11,10 +11,11 @@ import {
   LogOut,
   Store,
   ChevronDown,
-  Search,
+  Menu,
+  X,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/stores/authStore';
 import { useBusiness } from '@/stores/businessStore';
@@ -66,6 +67,17 @@ export default function AppLayout() {
   const business = useBusiness((s) => s.business);
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const location = useLocation();
+
+  // Close the phone drawer after navigating, and on Escape.
+  useEffect(() => setNavOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setNavOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navOpen]);
 
   if (!user) return null;
   const role = user.role;
@@ -77,13 +89,27 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-foreground flex">
-      <aside className="w-60 shrink-0 bg-card border-r border-border flex flex-col h-full">
+    <div className="h-dvh overflow-hidden bg-background text-foreground flex">
+      {navOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        id="app-nav"
+        className={cn(
+          'w-64 lg:w-60 shrink-0 bg-card border-r border-border flex flex-col h-full',
+          'fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0',
+          navOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        )}
+      >
         <div className="px-4 py-4 border-b border-border flex items-center gap-2.5 shrink-0">
           <div className="h-9 w-9 rounded-lg bg-primary/15 text-primary flex items-center justify-center ring-1 ring-primary/25">
             <Store className="h-4.5 w-4.5" strokeWidth={2} />
           </div>
-          <div className="flex flex-col min-w-0">
+          <div className="flex flex-col min-w-0 flex-1">
             <span className="font-semibold leading-tight truncate">
               {business?.name ?? 'Inventory POS'}
             </span>
@@ -91,6 +117,14 @@ export default function AppLayout() {
               {role}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => setNavOpen(false)}
+            className="lg:hidden h-8 w-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label="Close menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         <nav className="flex-1 min-h-0 px-3 py-4 space-y-5 overflow-y-auto">
@@ -148,23 +182,22 @@ export default function AppLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <header className="h-14 shrink-0 bg-card/60 backdrop-blur-sm border-b border-border flex items-center justify-between gap-4 px-6 z-30">
-          <div className="text-sm text-muted-foreground hidden md:block">
-            Welcome back, <span className="text-foreground font-medium">{user.name}</span>
-          </div>
-
-          <div className="flex-1 max-w-md mx-auto hidden md:block">
+        <header className="h-14 shrink-0 bg-card/60 backdrop-blur-sm border-b border-border flex items-center justify-between gap-3 px-3 sm:px-6 z-30">
+          <div className="flex items-center gap-2 min-w-0 lg:hidden">
             <button
               type="button"
-              onClick={() => toast('Global search coming soon', { icon: '🔍' })}
-              className="group w-full inline-flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-background/60 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all duration-200"
+              onClick={() => setNavOpen(true)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-md hover:bg-accent"
+              aria-label="Open menu"
+              aria-controls="app-nav"
+              aria-expanded={navOpen}
             >
-              <Search className="h-4 w-4" />
-              <span className="flex-1 text-left">Search…</span>
-              <kbd className="hidden lg:inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
-                <span className="text-[11px]">⌘</span>K
-              </kbd>
+              <Menu className="h-5 w-5" />
             </button>
+            <span className="font-semibold truncate">{business?.name ?? 'Inventory POS'}</span>
+          </div>
+          <div className="text-sm text-muted-foreground hidden lg:block">
+            Welcome back, <span className="text-foreground font-medium">{user.name}</span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -202,7 +235,7 @@ export default function AppLayout() {
             </div>
           </div>
         </header>
-        <main className="flex-1 min-h-0 overflow-y-auto p-6 lg:p-8">
+        <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
