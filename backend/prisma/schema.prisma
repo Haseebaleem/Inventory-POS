@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -14,6 +16,7 @@ model User {
   name              String
   role              Role     @default(CASHIER)
   suspended         Boolean  @default(false)
+  lastLoginAt       DateTime?
   businessProfileId String?
   businessProfile   BusinessProfile? @relation(fields: [businessProfileId], references: [id])
   sales             Sale[]
@@ -38,6 +41,8 @@ model BusinessProfile {
   currency  String   @default("PKR")
   taxRate   Decimal  @db.Decimal(5, 2) @default(0)
   logoUrl   String?
+  /// Printed at the bottom of every receipt.
+  receiptFooter String?
   users     User[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -107,9 +112,14 @@ model Sale {
   cashier       User          @relation(fields: [cashierId], references: [id])
   items         SaleItem[]
   subtotal      Decimal       @db.Decimal(10, 2)
+  /// Whole-sale discount, taken off before tax.
+  discountAmount Decimal      @db.Decimal(10, 2) @default(0)
   taxAmount     Decimal       @db.Decimal(10, 2)
   total         Decimal       @db.Decimal(10, 2)
   paymentMethod PaymentMethod
+  /// Cash sales: what the customer handed over and the change given back.
+  amountTendered Decimal?     @db.Decimal(10, 2)
+  changeDue      Decimal?     @db.Decimal(10, 2)
   status        SaleStatus    @default(COMPLETED)
   refundedAt    DateTime?
   refundReason  String?
@@ -138,6 +148,8 @@ model SaleItem {
   product      Product @relation(fields: [productId], references: [id])
   productName  String
   productPrice Decimal @db.Decimal(10, 2)
+  /// Cost at the time of sale, so profit reports stay right after a cost change.
+  productCost  Decimal @db.Decimal(10, 2) @default(0)
   quantity     Int
   lineTotal    Decimal @db.Decimal(10, 2)
 
@@ -158,4 +170,25 @@ model AuditLog {
 
   @@index([userId, createdAt])
   @@index([action])
+}
+
+enum InquiryStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+/// Messages from the public contact form.
+model Inquiry {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  company   String?
+  topic     String        @default("general")
+  message   String        @db.Text
+  status    InquiryStatus @default(NEW)
+  ipAddress String?
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
 }

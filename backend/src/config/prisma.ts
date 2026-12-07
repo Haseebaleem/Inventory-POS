@@ -1,17 +1,12 @@
-import { PrismaClient } from '@prisma/client';
-import { env } from './env';
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client.js";
+import { env } from "./env.js";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __prisma: PrismaClient | undefined;
-}
+// Prisma 7 talks to Postgres through node-postgres. Serverless instances keep few connections.
+const adapter = new PrismaPg({ connectionString: env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 });
 
-export const prisma =
-  global.__prisma ??
-  new PrismaClient({
-    log: env.isProd ? ['error'] : ['error', 'warn'],
-  });
-
-if (!env.isProd) {
-  global.__prisma = prisma;
-}
+export const prisma = new PrismaClient({
+  adapter,
+  // Errors are thrown to the caller and logged by the error handler; Prisma itself only warns.
+  log: env.LOG_LEVEL === "debug" ? ["query", "warn", "error"] : ["warn"],
+});

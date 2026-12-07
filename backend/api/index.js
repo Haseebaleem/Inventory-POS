@@ -1,4 +1,6 @@
-// Vercel serverless entry: the same Express app as `npm start`, without app.listen().
-const { createApp } = require('../dist/app');
+// Vercel serverless entry: the same Express app as `npm start`, without listen().
+import { createApp } from "../dist/app.js";
+import { connectRedis } from "../dist/config/redis.js";
 
-module.exports = createApp();
+await connectRedis();
+export default createApp();
