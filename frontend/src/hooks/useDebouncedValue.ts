@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-export function useDebouncedValue<T>(value: T, delayMs: number): T {
+/** The value, once it has stopped changing for `ms` milliseconds (search boxes). */
+export function useDebouncedValue<T>(value: T, ms = 250) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delayMs);
+    const t = setTimeout(() => setDebounced(value), ms);
     return () => clearTimeout(t);
-  }, [value, delayMs]);
+  }, [value, ms]);
   return debounced;
 }

@@ -2,12 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Inventory-POS · Point of sale and stock control for small shops</title>
+    <meta name="description" content="A fast till, live stock that never oversells, and profit reports from the cost of every item sold. Try the live demo." />
+    <meta name="theme-color" content="#0f7a5c" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inventory POS</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Inventory-POS" />
+    <meta property="og:description" content="Point of sale and stock control for small shops. Live demo with owner and cashier accounts." />
+    <script>
+      // Theme before the first paint, so dark mode never flashes white.
+      (function () {
+        try {
+          var t = localStorage.getItem("inv:theme");
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <noscript>Inventory-POS needs JavaScript.</noscript>
+    <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

@@ -1,71 +1,27 @@
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
+import { Tabs as Base } from '@base-ui/react/tabs';
+import { cn } from '@/utils/cn';
 
-interface TabsContextValue {
-  value: string;
-  setValue: (v: string) => void;
-}
-const TabsCtx = React.createContext<TabsContextValue | null>(null);
+export const Tabs = Base.Root;
+export const TabsPanel = Base.Panel;
 
-interface TabsProps {
-  value: string;
-  onValueChange: (v: string) => void;
-  className?: string;
-  children: React.ReactNode;
-}
-
-export function Tabs({ value, onValueChange, className, children }: TabsProps) {
+export function TabsList({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <TabsCtx.Provider value={{ value, setValue: onValueChange }}>
-      <div className={cn('w-full', className)}>{children}</div>
-    </TabsCtx.Provider>
+    // one row that scrolls sideways on phones (wrapping breaks the sliding indicator)
+    <Base.List className={cn('relative inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}>
+      {children}
+      <Base.Indicator className="absolute left-[var(--active-tab-left)] top-1 -z-0 h-[calc(100%-0.5rem)] w-[var(--active-tab-width)] rounded-md bg-card shadow-sm transition-all duration-200" />
+    </Base.List>
   );
 }
 
-export function TabsList({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function TabsTab({ value, children }: { value: string; children: ReactNode }) {
   return (
-    <div
-      className={cn(
-        'inline-flex h-10 items-center justify-start rounded-md bg-muted p-1 text-muted-foreground',
-        className
-      )}
-      {...props}
-    />
+    <Base.Tab
+      value={value}
+      className="relative z-10 shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[active]:text-foreground hover:text-foreground"
+    >
+      {children}
+    </Base.Tab>
   );
-}
-
-interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  value: string;
-}
-
-export function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
-  const ctx = React.useContext(TabsCtx);
-  if (!ctx) throw new Error('TabsTrigger must be inside Tabs');
-  const active = ctx.value === value;
-  return (
-    <button
-      type="button"
-      data-state={active ? 'active' : 'inactive'}
-      className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-        active && 'bg-background text-foreground shadow-sm',
-        className
-      )}
-      onClick={() => ctx.setValue(value)}
-      {...props}
-    />
-  );
-}
-
-interface TabsContentProps {
-  value: string;
-  className?: string;
-  children: React.ReactNode;
-}
-
-export function TabsContent({ value, className, children }: TabsContentProps) {
-  const ctx = React.useContext(TabsCtx);
-  if (!ctx) throw new Error('TabsContent must be inside Tabs');
-  if (ctx.value !== value) return null;
-  return <div className={cn('mt-4', className)}>{children}</div>;
 }

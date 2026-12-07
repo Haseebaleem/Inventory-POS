@@ -1,22 +1,21 @@
-import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
 interface PageHeaderProps {
-  title: string;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
-  className?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  eyebrow?: ReactNode;
 }
 
-export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, eyebrow }: PageHeaderProps) {
   return (
-    <div className={cn('flex items-start justify-between gap-4 mb-6', className)}>
-      <div className="space-y-1 min-w-0">
+    <div className="flex flex-col gap-3 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="space-y-1">
+        {eyebrow && <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{eyebrow}</div>}
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && (
-          <div className="text-sm text-muted-foreground">{description}</div>
-        )}
+        {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="flex gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

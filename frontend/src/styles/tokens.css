@@ -1,0 +1,108 @@
+/*
+ * Design tokens: the Inventory-POS "Till" identity.
+ * Emerald is the brand (money in, sale complete); the signature gradient runs emerald -> lime-mint.
+ * Neutrals are graphite with a faint green cast. Status colours sit on their own hues
+ * (leaf green / amber / red / blue) so they never read as the brand.
+ * Light is a clean counter-top white, dark is a deep green-black till screen.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.982 0.004 160);
+  --foreground: oklch(0.2 0.018 165);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.018 165);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.018 165);
+
+  --primary: oklch(0.52 0.13 162);            /* till emerald: white text passes AA */
+  --primary-foreground: oklch(0.99 0.005 160);
+  --brand: oklch(0.47 0.1 172);               /* deep jade for text and badges */
+  --brand-glow: oklch(0.8 0.17 135);          /* lime-mint end of the gradient */
+  --brand-foreground: oklch(0.99 0.005 160);
+
+  --secondary: oklch(0.955 0.008 160);
+  --secondary-foreground: oklch(0.27 0.03 168);
+  --muted: oklch(0.962 0.006 160);
+  --muted-foreground: oklch(0.49 0.018 165);
+  --accent: oklch(0.946 0.022 160);
+  --accent-foreground: oklch(0.29 0.06 165);
+
+  --success: oklch(0.5 0.13 145);             /* leaf green */
+  --success-foreground: oklch(0.99 0 0);
+  --danger: oklch(0.55 0.2 25);               /* receipt red */
+  --danger-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.56 0.13 65);             /* amber, dark enough for text on light surfaces */
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.5 0.15 255);                /* blue */
+
+  --border: oklch(0.91 0.009 160);
+  --input: oklch(0.89 0.011 160);
+  --ring: oklch(0.55 0.13 162);
+
+  --sidebar: oklch(0.972 0.006 160);
+  --sidebar-foreground: oklch(0.3 0.022 165);
+  --sidebar-accent: oklch(0.932 0.03 160);
+
+  --brand-gradient: linear-gradient(135deg, var(--primary) 0%, var(--brand-glow) 100%);
+  --surface-glass: oklch(1 0 0 / 0.8);
+  --grid-line: oklch(0.52 0.13 162 / 0.07);
+  --shadow-elev: 0 1px 2px oklch(0.2 0.03 165 / 0.05), 0 8px 24px -12px oklch(0.2 0.03 165 / 0.14);
+
+  /* Chart series: emerald, amber, blue, rose, violet, slate. */
+  --chart-1: oklch(0.6 0.14 162);
+  --chart-2: oklch(0.72 0.14 70);
+  --chart-3: oklch(0.58 0.14 255);
+  --chart-4: oklch(0.62 0.17 15);
+  --chart-5: oklch(0.56 0.16 300);
+  --chart-6: oklch(0.6 0.02 165);
+}
+
+.dark {
+  --background: oklch(0.148 0.012 168);
+  --foreground: oklch(0.94 0.006 160);
+  --card: oklch(0.185 0.014 166);
+  --card-foreground: oklch(0.94 0.006 160);
+  --popover: oklch(0.2 0.016 166);
+  --popover-foreground: oklch(0.94 0.006 160);
+
+  --primary: oklch(0.76 0.15 160);
+  --primary-foreground: oklch(0.17 0.03 165);
+  --brand: oklch(0.82 0.13 150);
+  --brand-glow: oklch(0.86 0.17 132);
+  --brand-foreground: oklch(0.17 0.03 165);
+
+  --secondary: oklch(0.24 0.016 166);
+  --secondary-foreground: oklch(0.9 0.008 160);
+  --muted: oklch(0.225 0.014 166);
+  --muted-foreground: oklch(0.69 0.016 162);
+  --accent: oklch(0.265 0.032 162);
+  --accent-foreground: oklch(0.93 0.02 158);
+
+  --success: oklch(0.76 0.15 145);
+  --success-foreground: oklch(0.16 0.03 145);
+  --danger: oklch(0.7 0.17 22);
+  --danger-foreground: oklch(0.16 0.03 22);
+  --warning: oklch(0.8 0.13 72);
+  --warning-foreground: oklch(0.18 0.03 72);
+  --info: oklch(0.74 0.12 250);
+
+  --border: oklch(0.275 0.016 166);
+  --input: oklch(0.31 0.018 166);
+  --ring: oklch(0.76 0.15 160);
+
+  --sidebar: oklch(0.165 0.013 167);
+  --sidebar-foreground: oklch(0.86 0.01 160);
+  --sidebar-accent: oklch(0.255 0.032 162);
+
+  --surface-glass: oklch(0.185 0.014 166 / 0.74);
+  --grid-line: oklch(0.82 0.13 150 / 0.06);
+  --shadow-elev: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -16px oklch(0 0 0 / 0.6);
+
+  --chart-1: oklch(0.76 0.15 160);
+  --chart-2: oklch(0.82 0.13 75);
+  --chart-3: oklch(0.72 0.13 250);
+  --chart-4: oklch(0.72 0.15 15);
+  --chart-5: oklch(0.72 0.14 300);
+  --chart-6: oklch(0.7 0.02 165);
+}

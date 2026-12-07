@@ -119,7 +119,8 @@ export async function dashboard() {
   const today = startOfDay(now);
   const [todaySum, yesterdaySum, series, parts, stock, lowStock, recentSales] = await Promise.all([
     summary(today, endOfDay(now)),
-    summary(addDays(today, -1), new Date(today.getTime() - 1)),
+    // Yesterday up to this time of day, so a morning is not compared with a whole day.
+    summary(addDays(today, -1), addDays(now, -1)),
     daily(addDays(today, -13), endOfDay(now)),
     breakdowns(addDays(today, -29), endOfDay(now)),
     prisma.$queryRaw<Record<string, unknown>[]>`
